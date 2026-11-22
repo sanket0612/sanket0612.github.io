@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{standfirst}}">
+  <title>{{title}} — Sanket Barapatre</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/blog.css">
+</head>
+<body>
+  <div id="topProg" aria-hidden="true"></div>
+  <div class="page-shell">
+    <nav class="site-nav" aria-label="Main navigation">
+      <a class="wordmark" href="/" aria-label="Sanket Barapatre, home">SB<span>.</span></a>
+      <div class="nav-links"><a href="/#work">Work</a><a href="/#experience">Experience</a><a href="/blog/">Writing</a><a href="/#contact">Contact</a></div>
+    </nav>
+
+    <header class="post-hero">
+      <h1 id="h1" data-reveal>{{title}}</h1>
+      <p class="standfirst" data-reveal>{{standfirst}}</p>
+      <p class="post-meta" data-reveal><time datetime="{{date}}">{{date_label}}</time> · {{minutes}} min read</p>
+    </header>
+
+    <div class="body-grid">
+      <aside class="rail">
+        <div class="rail-title" id="railTitle">{{title}}</div>
+        <div class="rail-label">Contents</div>
+        <nav id="tree" aria-label="Contents"></nav>
+        <div class="prog" id="prog" aria-hidden="true"></div>
+        <div class="rail-time">{{minutes}} min read</div>
+        <a class="rail-back" href="/blog/">← All posts</a>
+      </aside>
+      <main class="prose" id="body">
+{{content}}
+      </main>
+    </div>
+
+    <footer class="post-footer"><a href="/blog/">← All posts</a><span>© Sanket Barapatre</span></footer>
+  </div>
+  <script src="/blog.js"></script>
+</body>
+</html>
