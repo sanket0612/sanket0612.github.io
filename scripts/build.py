@@ -34,6 +34,15 @@ def parse_post(path):
     content = md.convert(body)
     words = len(re.findall(r"\w+", body))
     published = date.fromisoformat(meta["date"])
+    if "url" in meta:
+        return {
+            "url": meta["url"],
+            "source": meta.get("source", "External"),
+            "title": meta["title"],
+            "standfirst": meta["standfirst"],
+            "date": published,
+            "date_label": published.strftime("%d %b %Y").lstrip("0"),
+        }
     slug = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", path.stem)
     return {
         "slug": slug,
@@ -59,6 +68,23 @@ def render(template, values):
     return re.sub(r"\{\{(\w+)\}\}", lambda m: str(values[m.group(1)]), template)
 
 
+def post_row(p):
+    if "url" in p:
+        link = (f'href="{html.escape(p["url"])}" target="_blank" '
+                'rel="noopener noreferrer"')
+        aside = f'{html.escape(p["source"])} <span aria-hidden="true">↗</span>'
+    else:
+        link = f'href="/blog/{p["slug"]}/"'
+        aside = f'{p["minutes"]} min read'
+    return (
+        f'<li><a class="post-row" {link}>'
+        f'<span class="post-date">{p["date_label"]}</span>'
+        f'<span class="post-main"><strong>{html.escape(p["title"])}</strong>'
+        f'<span>{html.escape(p["standfirst"])}</span></span>'
+        f'<span class="post-time">{aside}</span></a></li>'
+    )
+
+
 def main():
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -73,6 +99,8 @@ def main():
     index_tpl = (SRC / "templates" / "blog-index.html").read_text(encoding="utf-8")
 
     for post in posts:
+        if "url" in post:
+            continue
         out = DIST / "blog" / post["slug"]
         out.mkdir(parents=True)
         page = render(post_tpl, {
@@ -85,14 +113,8 @@ def main():
         })
         (out / "index.html").write_text(page, encoding="utf-8")
 
-    items = "\n".join(
-        f'<li><a class="post-row" href="/blog/{p["slug"]}/">'
-        f'<span class="post-date">{p["date_label"]}</span>'
-        f'<span class="post-main"><strong>{html.escape(p["title"])}</strong>'
-        f'<span>{html.escape(p["standfirst"])}</span></span>'
-        f'<span class="post-time">{p["minutes"]} min read</span></a></li>'
-        for p in posts
-    )
+    items = "\n".join(post_row(p) for p in posts)
+    (DIST / "blog").mkdir(exist_ok=True)
     (DIST / "blog" / "index.html").write_text(
         render(index_tpl, {"items": items}), encoding="utf-8"
     )
